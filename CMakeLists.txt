@@ -34,11 +34,13 @@ if(LIB_HEADER_ONLY)
   set(scope_keyword INTERFACE)
   set(lib_sources "")
   set(lib_definitions ${lib_macro_prefix}_HEADER_ONLY)
+  set(arch_independent ARCH_INDEPENDENT)
 else()
   set(lib_type STATIC)
   set(scope_keyword PUBLIC)
   set(lib_sources src/stub.cpp)
   set(lib_definitions "")
+  set(arch_independent "")
 endif()
 
 add_library(${PROJECT_NAME} ${lib_type} ${lib_sources})
@@ -53,9 +55,41 @@ target_compile_definitions(${PROJECT_NAME}
     ${lib_definitions}
 )
 
-target_include_directories(${PROJECT_NAME}
+target_sources(${PROJECT_NAME}
   ${scope_keyword}
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    FILE_SET HEADERS
+    BASE_DIRS include
+    FILES
+      include/${PROJECT_NAME}/stub.h
+)
+
+include(GNUInstallDirs)
+
+install(
+  TARGETS ${PROJECT_NAME}
+  EXPORT ${PROJECT_NAME}-targets
+  FILE_SET HEADERS
+)
+
+install(
+  EXPORT ${PROJECT_NAME}-targets
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
+  NAMESPACE ${namespace_name}::
+)
+
+include(CMakePackageConfigHelpers)
+
+write_basic_package_version_file(
+  ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config-version.cmake
+  COMPATIBILITY SameMinorVersion
+  ${arch_independent}
+)
+
+install(
+  FILES
+    cmake/${PROJECT_NAME}-config.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config-version.cmake
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
 )
 
 add_library(${namespace_name}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
