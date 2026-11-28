@@ -6,3 +6,46 @@ One-line description of what this library does.
 
 ## Platforms
 Linux and Windows. macOS is not currently tested or supported.
+
+## Renaming a library made from this template
+
+A library has **two independent names**. Choose both before editing anything:
+
+| Root | Here | Form | Feeds |
+|---|---|---|---|
+| Library name | `burd-lib` | lower-case, `-` allowed | CMake project and target, Conan package, header folder, macro prefix |
+| Namespace | `burd` | valid C++ identifier | C++ `namespace`, the `<ns>::` prefix on CMake targets, CMake helper-function prefix |
+
+The namespace is **not** derived from the library name. `burd-lib` → `burd` is a choice: a C++
+namespace cannot contain `-`, and dropping `-lib` is convention, not a rule.
+
+**Within CMake**, each root is set once, at the top of `CMakeLists.txt`, and everything else
+reads it rather than repeating it:
+
+- `project(<lib>)` → `PROJECT_NAME`: the library and test targets, the export set, the installed
+  package files (`lib/cmake/<lib>/<lib>-config.cmake` and friends) and the header path given to
+  `target_sources`;
+- the macro prefix (`BURD_LIB`) is computed from `PROJECT_NAME`: every character a C identifier
+  cannot hold becomes `_`, then the result is upper-cased. Don't start the library name with a
+  digit — the prefix would become a reserved `_X…` identifier;
+- `set(namespace_name <ns>)` → the `<ns>::` prefix on the exported target and its build-tree alias.
+
+**Everything else is literal** and changes by hand — Conan, the preprocessor, file names and
+plain-text config cannot read CMake variables:
+
+- `conanfile.py` — the package `name` (Conan 2 refuses upper-case names at export) and the recipe
+  class name;
+- the `include/<lib>/` folder — it must match `project()` exactly, because CMake builds the header
+  path from `PROJECT_NAME` — and every `#include "<lib>/..."`;
+- `cmake/<lib>-config.cmake` — its file name (CMake installs `cmake/${PROJECT_NAME}-config.cmake`)
+  and the `<lib>-targets.cmake` it includes: it runs inside the consumer's project, where
+  `PROJECT_NAME` is not this library's name;
+- `<LIB>_HEADER_ONLY` in headers — the preprocessor cannot compute a name;
+- `namespace <ns>` and `<ns>::` in C++ sources and tests;
+- the `<ns>_`-prefixed CMake helper functions — their definitions in `cmake/` and every call;
+- `HeaderFilterRegex` in `.clang-tidy`;
+- this README's title.
+
+Anything new that names the library or the namespace — packaging code included — adds a line to
+this list or reads from one of the two roots. After a rename, `git grep -i -e burd` must return
+nothing.

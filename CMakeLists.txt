@@ -7,6 +7,7 @@ if(NOT LIB_VERSION MATCHES [[^[0-9]+\.[0-9]+\.[0-9]+$]])
 endif()
 
 project(burd-lib VERSION ${LIB_VERSION} LANGUAGES CXX)
+set(namespace_name burd)
 
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 include(CompilerWarnings)
@@ -25,11 +26,14 @@ if(PROJECT_IS_TOP_LEVEL AND MSVC AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     "and delete this build directory first: option() values are cache-sticky.")
 endif()
 
+string(MAKE_C_IDENTIFIER "${PROJECT_NAME}" lib_macro_prefix)
+string(TOUPPER "${lib_macro_prefix}" lib_macro_prefix)
+
 if(LIB_HEADER_ONLY)
   set(lib_type INTERFACE)
   set(scope_keyword INTERFACE)
   set(lib_sources "")
-  set(lib_definitions BURD_LIB_HEADER_ONLY)
+  set(lib_definitions ${lib_macro_prefix}_HEADER_ONLY)
 else()
   set(lib_type STATIC)
   set(scope_keyword PUBLIC)
@@ -37,24 +41,24 @@ else()
   set(lib_definitions "")
 endif()
 
-add_library(burd-lib ${lib_type} ${lib_sources})
+add_library(${PROJECT_NAME} ${lib_type} ${lib_sources})
 
-target_compile_features(burd-lib
+target_compile_features(${PROJECT_NAME}
   ${scope_keyword}
     cxx_std_20
 )
 
-target_compile_definitions(burd-lib
+target_compile_definitions(${PROJECT_NAME}
   ${scope_keyword}
     ${lib_definitions}
 )
 
-target_include_directories(burd-lib
+target_include_directories(${PROJECT_NAME}
   ${scope_keyword}
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
 
-add_library(burd::burd-lib ALIAS burd-lib)
+add_library(${namespace_name}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
 if(LIB_BUILD_TESTING)
   enable_testing()
