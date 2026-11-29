@@ -45,6 +45,11 @@ endif()
 
 add_library(${PROJECT_NAME} ${lib_type} ${lib_sources})
 
+set_target_properties(${PROJECT_NAME}
+  PROPERTIES
+    DEBUG_POSTFIX "d"
+)
+
 target_compile_features(${PROJECT_NAME}
   ${scope_keyword}
     cxx_std_20
