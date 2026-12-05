@@ -6,6 +6,8 @@ from conan.errors import ConanException
 from conan.tools.cmake import CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import load
 
+_LIB_KINDS = ("static-library", "header-library")
+
 
 def _first_line(conanfile: ConanFile, file_name: str) -> str:
     lines = load(
@@ -17,7 +19,17 @@ def _first_line(conanfile: ConanFile, file_name: str) -> str:
 class BurdRecipe(ConanFile):
     name = "burd-lib"
     settings = "os", "compiler", "build_type", "arch"
+
+    exports = "LIB_KIND"
     _default_generator = "Ninja"
+
+    def init(self):
+        lib_kind = _first_line(self, "LIB_KIND")
+        if lib_kind not in _LIB_KINDS:
+            raise ConanException(
+                f"LIB_KIND must be one of {', '.join(_LIB_KINDS)}, got '{lib_kind}'"
+            )
+        self.package_type = lib_kind
 
     def set_version(self):
         version = _first_line(self, "VERSION")
