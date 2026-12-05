@@ -7,13 +7,20 @@ from conan.tools.cmake import CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import load
 
 
+def _first_line(conanfile: ConanFile, file_name: str) -> str:
+    lines = load(
+        conanfile, os.path.join(conanfile.recipe_folder, file_name)
+    ).splitlines()
+    return lines[0] if lines else ""
+
+
 class BurdRecipe(ConanFile):
     name = "burd-lib"
     settings = "os", "compiler", "build_type", "arch"
     _default_generator = "Ninja"
 
     def set_version(self):
-        version = (load(self, os.path.join(self.recipe_folder, "VERSION")).splitlines() or [""])[0].strip()
+        version = _first_line(self, "VERSION")
         if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
             raise ConanException("Version must be in x.y.z format")
         self.version = version
