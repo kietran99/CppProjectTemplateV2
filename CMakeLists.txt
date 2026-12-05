@@ -6,6 +6,8 @@ if(NOT LIB_VERSION MATCHES [[^[0-9]+\.[0-9]+\.[0-9]+$]])
   message(FATAL_ERROR "Version must be in x.y.z format")
 endif()
 
+file(STRINGS LIB_KIND lib_kind LIMIT_COUNT 1)
+
 project(burd-lib VERSION ${LIB_VERSION} LANGUAGES CXX)
 set(namespace_name burd)
 
@@ -14,7 +16,6 @@ include(CompilerWarnings)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-option(LIB_HEADER_ONLY "Does this library contain only header files" OFF)
 option(LIB_BUILD_TESTING "Build automated tests" ${PROJECT_IS_TOP_LEVEL})
 
 if(PROJECT_IS_TOP_LEVEL AND MSVC AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
@@ -29,18 +30,21 @@ endif()
 string(MAKE_C_IDENTIFIER "${PROJECT_NAME}" lib_macro_prefix)
 string(TOUPPER "${lib_macro_prefix}" lib_macro_prefix)
 
-if(LIB_HEADER_ONLY)
+if(lib_kind STREQUAL "header-library")
   set(lib_type INTERFACE)
   set(scope_keyword INTERFACE)
   set(lib_sources "")
   set(lib_definitions ${lib_macro_prefix}_HEADER_ONLY)
   set(arch_independent ARCH_INDEPENDENT)
-else()
+elseif(lib_kind STREQUAL "static-library")
   set(lib_type STATIC)
   set(scope_keyword PUBLIC)
   set(lib_sources src/stub.cpp)
   set(lib_definitions "")
   set(arch_independent "")
+else()
+  message(FATAL_ERROR
+    "LIB_KIND must be 'static-library' or 'header-library', got '${lib_kind}'")
 endif()
 
 add_library(${PROJECT_NAME} ${lib_type} ${lib_sources})

@@ -7,6 +7,26 @@ One-line description of what this library does.
 ## Platforms
 Linux and Windows. macOS is not currently tested or supported.
 
+## Library kind
+
+`LIB_KIND` holds exactly one line: `static-library` or `header-library` (Conan `package_type`
+values). It is decided once, when the library is created — compiled whenever the library has
+sources, header-only only when it is all headers — and is never a choice for consumers: there is no
+CMake option, `-D` override or Conan option for it. Both `CMakeLists.txt` and `conanfile.py` read it
+and reject any other value.
+
+For a `header-library`, also delete `src/` and the compiled branch of each `#if <LIB>_HEADER_ONLY`
+in the headers; for a `static-library`, delete the header-only branch.
+
+The template itself keeps `static-library` committed and proves both kinds without editing the file:
+
+```sh
+python scripts/check_kinds.py            # both kinds, Debug and Release, from an x64 dev shell
+```
+
+It checks **HEAD only** — each kind runs in a throwaway `git worktree` — so it refuses to run (exit
+2) while tracked files have uncommitted changes; commit first, or pass `--allow-dirty`.
+
 ## Renaming a library made from this template
 
 A library has **two independent names**. Choose both before editing anything:
