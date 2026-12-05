@@ -31,6 +31,7 @@ class BurdRecipe(ConanFile):
         "LIB_KIND",
         "VERSION",
     )
+    no_copy_source = True
     _default_generator = "Ninja"
 
     def init(self):
