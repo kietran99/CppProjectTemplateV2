@@ -1,0 +1,6 @@
+[lint]
+extend-select = ["RUF"]
+
+[lint.per-file-ignores]
+"conanfile.py" = ["RUF012"]
+"test_package/conanfile.py" = ["RUF012"]
