@@ -1,0 +1,5 @@
+[[overrides]]
+include = ["conanfile.py", "test_package/conanfile.py"]
+
+[overrides.rules]
+missing-attribute = "ignore"
