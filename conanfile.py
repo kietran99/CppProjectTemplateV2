@@ -10,9 +10,9 @@ _LIB_KINDS = ("static-library", "header-library")
 
 
 def _first_line(conanfile: ConanFile, file_name: str) -> str:
-    lines = load(
-        conanfile, os.path.join(conanfile.recipe_folder, file_name)
-    ).splitlines()
+    # recipe_folder is None on the ConanFile class; Conan sets it when it loads the recipe.
+    path = os.path.join(conanfile.recipe_folder, file_name)  # ty: ignore[no-matching-overload]
+    lines = load(conanfile, path).splitlines()
     return lines[0] if lines else ""
 
 
@@ -49,7 +49,8 @@ class BurdRecipe(ConanFile):
         self.version = version
 
     def build_requirements(self):
-        self.test_requires("doctest/2.4.12")
+        # test_requires is None on the ConanFile class; Conan binds it at runtime.
+        self.test_requires("doctest/2.4.12")  # ty: ignore[not-callable]
 
     def layout(self):
         cmake_layout(self, generator=self._default_generator)
@@ -58,5 +59,6 @@ class BurdRecipe(ConanFile):
         deps = CMakeDeps(self)
         deps.generate()
         tc = CMakeToolchain(self, generator=self._default_generator)
-        tc.user_presets_path = None
+        # ty infers str from Conan's default; None is the documented way to disable it.
+        tc.user_presets_path = None  # ty: ignore[invalid-assignment]
         tc.generate()
