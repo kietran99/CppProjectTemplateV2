@@ -21,6 +21,16 @@ class BurdRecipe(ConanFile):
     settings = "os", "compiler", "build_type", "arch"
 
     exports = "LIB_KIND"
+    exports_sources = (
+        "CMakeLists.txt",
+        "cmake/**",
+        "include/**",
+        "src/**",
+        "test/**",
+        "LICENSE",
+        "LIB_KIND",
+        "VERSION",
+    )
     _default_generator = "Ninja"
 
     def init(self):
