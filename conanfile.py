@@ -3,7 +3,7 @@ import re
 
 from conan import ConanFile
 from conan.errors import ConanException
-from conan.tools.cmake import CMakeDeps, CMakeToolchain, cmake_layout
+from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import load
 
 _LIB_KINDS = ("static-library", "header-library")
@@ -14,6 +14,12 @@ def _first_line(conanfile: ConanFile, file_name: str) -> str:
     path = os.path.join(conanfile.recipe_folder, file_name)  # ty: ignore[no-matching-overload]
     lines = load(conanfile, path).splitlines()
     return lines[0] if lines else ""
+
+
+def _should_skip_test(conanfile: ConanFile) -> bool:
+    conf_name = "tools.build:skip_test"
+    # conf is None on the ConanFile class; Conan binds it at runtime.
+    return conanfile.conf.get(conf_name, default=False, check_type=bool)  # ty: ignore[missing-union-attribute]
 
 
 class BurdRecipe(ConanFile):
@@ -49,8 +55,9 @@ class BurdRecipe(ConanFile):
         self.version = version
 
     def build_requirements(self):
-        # test_requires is None on the ConanFile class; Conan binds it at runtime.
-        self.test_requires("doctest/2.4.12")  # ty: ignore[not-callable]
+        if not _should_skip_test(self):
+            # test_requires is None on the ConanFile class; Conan binds it at runtime.
+            self.test_requires("doctest/2.4.12")  # ty: ignore[not-callable]
 
     def layout(self):
         cmake_layout(self, generator=self._default_generator)
@@ -61,4 +68,12 @@ class BurdRecipe(ConanFile):
         tc = CMakeToolchain(self, generator=self._default_generator)
         # ty infers str from Conan's default; None is the documented way to disable it.
         tc.user_presets_path = None  # ty: ignore[invalid-assignment]
+        if _should_skip_test(self):
+            tc.cache_variables["LIB_BUILD_TESTING"] = False
         tc.generate()
+
+    def build(self):
+        cmake = CMake(self)
+        cmake.configure()
+        cmake.build()
+        cmake.ctest(["--output-on-failure", "--no-tests=error"])
