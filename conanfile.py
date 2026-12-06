@@ -4,7 +4,7 @@ import re
 from conan import ConanFile
 from conan.errors import ConanException
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import load
+from conan.tools.files import copy, load
 
 _LIB_KINDS = ("static-library", "header-library")
 
@@ -77,3 +77,18 @@ class BurdRecipe(ConanFile):
         cmake.configure()
         cmake.build()
         cmake.ctest(["--output-on-failure", "--no-tests=error"])
+
+    def package(self):
+        cmake = CMake(self)
+        cmake.install()
+        license_file_path = "LICENSE"
+        copies = copy(
+            self,
+            license_file_path,
+            src=self.source_folder,
+            dst=os.path.join(self.package_folder, "licenses"),
+        )
+        if not copies:
+            raise ConanException(
+                f'{license_file_path} was not found in {self.source_folder}. Check "exports_sources"'
+            )
