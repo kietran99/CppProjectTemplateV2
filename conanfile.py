@@ -37,6 +37,8 @@ class BurdRecipe(ConanFile):
         "LIB_KIND",
         "VERSION",
     )
+    # Promise: the build never writes into the source folder all binaries share.
+    # scripts/check_kinds.py verifies it; set this to False and that check can never fail.
     no_copy_source = True
     _default_generator = "Ninja"
 
