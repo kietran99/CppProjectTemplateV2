@@ -25,7 +25,7 @@ python scripts/check_kinds.py            # both kinds, Debug and Release, from a
 ```
 
 It checks **HEAD only** — each kind runs in a throwaway `git worktree` — so it refuses to run (exit
-2) while tracked files have uncommitted changes; commit first, or pass `--allow-dirty`.
+2) while anything is uncommitted, new files included; commit first, or pass `--allow-dirty`.
 
 ## Renaming a library made from this template
 

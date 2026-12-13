@@ -17,7 +17,8 @@ Run it from an x64 developer shell (the same one the presets need):
     python scripts/check_kinds.py header-library      # one kind
     python scripts/check_kinds.py --build-type Debug  # one build type
 
-It refuses to run while tracked files have uncommitted changes (exit 2); --allow-dirty overrides.
+It refuses to run while anything is uncommitted, new files included (exit 2); --allow-dirty
+overrides. Files that git ignores do not count.
 
 Side effect: every kind is created as the same name/version, so the kind checked last becomes the
 latest recipe revision in your Conan cache, and that is what local consumers will resolve.
@@ -199,7 +200,7 @@ def main() -> int:
     parser.add_argument(
         "--allow-dirty",
         action="store_true",
-        help="run even though tracked files have uncommitted changes (they are NOT checked)",
+        help="run even though there are uncommitted changes or new files (they are NOT checked)",
     )
     args = parser.parse_args()
     kinds = args.kinds or list(KINDS)
@@ -210,12 +211,12 @@ def main() -> int:
     build_types = args.build_type or list(BUILD_TYPES)
 
     repo = Path(git("rev-parse", "--show-toplevel", cwd=Path.cwd()).strip())
-    if dirty := git("status", "--porcelain", "--untracked-files=no", cwd=repo):
+    if dirty := git("status", "--porcelain", "--untracked-files=normal", cwd=repo):
         if not args.allow_dirty:
             print(
-                f"ERROR: this script checks HEAD only, but tracked files have uncommitted"
-                f" changes:\n{dirty}"
-                f"Commit them first, or pass --allow-dirty to check HEAD anyway.",
+                f"ERROR: this script checks HEAD only, but there are uncommitted changes or"
+                f" new files:\n{dirty}"
+                f"Commit them (or ignore them) first, or pass --allow-dirty to check HEAD anyway.",
                 file=sys.stderr,
             )
             return 2
