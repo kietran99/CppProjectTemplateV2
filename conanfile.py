@@ -25,6 +25,7 @@ def _should_skip_test(conanfile: ConanFile) -> bool:
 
 class BurdRecipe(ConanFile):
     name = "burd-lib"
+    license = "MIT"
     settings = "os", "compiler", "build_type", "arch"
 
     exports = "LIB_KIND"
