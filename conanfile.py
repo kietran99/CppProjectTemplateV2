@@ -80,6 +80,11 @@ class BurdRecipe(ConanFile):
         cmake.build()
         cmake.ctest(["--output-on-failure", "--no-tests=error"])
 
+    def package_id(self):
+        if self.package_type == "header-library":
+            # info starts as None; Conan fills it in before it calls package_id().
+            self.info.clear()  # ty: ignore[missing-union-attribute]
+
     def package(self):
         cmake = CMake(self)
         cmake.install()
