@@ -53,8 +53,8 @@ reads it rather than repeating it:
 **Everything else is literal** and changes by hand — Conan, the preprocessor, file names and
 plain-text config cannot read CMake variables:
 
-- `conanfile.py` — the package `name` (Conan 2 refuses upper-case names at export) and the recipe
-  class name;
+- `conanfile.py` — the package `name` (Conan 2 refuses upper-case names at export), the recipe
+  class name and, in `package_info()`, the `<ns>::<lib>` target name and `<LIB>_HEADER_ONLY`;
 - the `include/<lib>/` folder — it must match `project()` exactly, because CMake builds the header
   path from `PROJECT_NAME` — and every `#include "<lib>/..."`;
 - `cmake/<lib>-config.cmake` — its file name (CMake installs `cmake/${PROJECT_NAME}-config.cmake`)

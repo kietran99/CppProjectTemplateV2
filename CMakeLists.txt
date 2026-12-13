@@ -54,6 +54,7 @@ set_target_properties(${PROJECT_NAME}
     DEBUG_POSTFIX "d"
 )
 
+# Keep equal to check_min_cppstd() in conanfile.py.
 target_compile_features(${PROJECT_NAME}
   ${scope_keyword}
     cxx_std_20

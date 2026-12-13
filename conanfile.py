@@ -3,6 +3,7 @@ import re
 
 from conan import ConanFile
 from conan.errors import ConanException
+from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import collect_libs, copy, load
 
@@ -73,6 +74,10 @@ class BurdRecipe(ConanFile):
         if _should_skip_test(self):
             tc.cache_variables["LIB_BUILD_TESTING"] = False
         tc.generate()
+
+    def validate(self):
+        # Keep equal to cxx_std_<N> in CMakeLists.txt.
+        check_min_cppstd(self, 20)
 
     def build(self):
         cmake = CMake(self)
