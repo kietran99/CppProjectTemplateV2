@@ -4,7 +4,7 @@ import re
 from conan import ConanFile
 from conan.errors import ConanException
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, load
+from conan.tools.files import collect_libs, copy, load
 
 _LIB_KINDS = ("static-library", "header-library")
 
@@ -99,3 +99,10 @@ class BurdRecipe(ConanFile):
             raise ConanException(
                 f'{license_file_path} was not found in {self.source_folder}. Check "exports_sources"'
             )
+
+    def package_info(self):
+        self.cpp_info.set_property("cmake_target_name", "burd::burd-lib")
+        self.cpp_info.libs = collect_libs(self)
+        self.cpp_info.defines = (
+            ["BURD_LIB_HEADER_ONLY"] if self.package_type == "header-library" else []
+        )
