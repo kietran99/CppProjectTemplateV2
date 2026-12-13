@@ -55,6 +55,8 @@ plain-text config cannot read CMake variables:
 
 - `conanfile.py` — the package `name` (Conan 2 refuses upper-case names at export), the recipe
   class name and, in `package_info()`, the `<ns>::<lib>` target name and `<LIB>_HEADER_ONLY`;
+- `test_package/CMakeLists.txt` — `find_package(<lib>)` and the `<ns>::<lib>` it links: it is a
+  separate consumer project, so it cannot read the two roots;
 - the `include/<lib>/` folder — it must match `project()` exactly, because CMake builds the header
   path from `PROJECT_NAME` — and every `#include "<lib>/..."`;
 - `cmake/<lib>-config.cmake` — its file name (CMake installs `cmake/${PROJECT_NAME}-config.cmake`)
