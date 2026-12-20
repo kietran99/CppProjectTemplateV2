@@ -8,6 +8,8 @@ copy's LIB_KIND. Each build type is then checked twice:
 - the package workflow: `conan create`, then a check that the build left the shared source folder
   in the Conan cache byte-identical to what was exported (the promise `no_copy_source` makes).
 
+Both use the committed conan.lock, and fail if it is missing or does not list a dependency.
+
 The copy is always removed afterwards. Only committed files are checked, exactly as a fresh clone
 would see them.
 
@@ -34,6 +36,7 @@ from pathlib import Path
 KINDS = ("static-library", "header-library")
 BUILD_TYPES = ("Debug", "Release")
 PRESETS = {"Debug": "dev-debug", "Release": "dev-release"}
+LOCKFILE_ARG = "--lockfile=conan.lock"
 
 
 class CheckFailed(Exception):
@@ -86,6 +89,7 @@ def create_package(copy: Path, build_type: str, name: str) -> str:
             ".",
             "-s",
             f"build_type={build_type}",
+            LOCKFILE_ARG,
             "--format=json",
         ],
         cwd=copy,
@@ -158,6 +162,7 @@ def check_kind(repo: Path, kind: str, build_types: list[str]) -> None:
                     ".",
                     "-s",
                     f"build_type={build_type}",
+                    LOCKFILE_ARG,
                     "--build=missing",
                 ],
                 cwd=copy,

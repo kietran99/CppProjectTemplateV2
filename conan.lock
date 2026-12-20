@@ -1,0 +1,9 @@
+{
+    "version": "0.5",
+    "requires": [
+        "doctest/2.4.12#eb9fb352fb2fdfc8abb17ec270945165%1749889324.069"
+    ],
+    "build_requires": [],
+    "python_requires": [],
+    "config_requires": []
+}
