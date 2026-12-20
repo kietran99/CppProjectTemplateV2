@@ -27,6 +27,27 @@ python scripts/check_kinds.py            # both kinds, Debug and Release, from a
 It checks **HEAD only** — each kind runs in a throwaway `git worktree` — so it refuses to run (exit
 2) while anything is uncommitted, new files included; commit first, or pass `--allow-dirty`.
 
+## Dependency lockfile
+
+`conan.lock` pins the exact recipe revision of every dependency, which a version number alone does
+not: a recipe can change while its version stays the same. It does not pin the compiler, the C++
+standard or the build type (those come from the Conan profile and `-s`), and it is not part of the
+package, so consumers never get it. Conan ignores a missing `conan.lock` without a message;
+`scripts/check_kinds.py` fails instead.
+
+Change it on purpose only, with tests enabled (`tools.build:skip_test` drops doctest from the
+list), and commit it together with the recipe:
+
+```sh
+# after changing a version in conanfile.py
+conan lock create . -s build_type=Debug --lockfile-clean
+# same versions, newest revisions: ignore the old lockfile and the local cache
+conan lock create . -s build_type=Debug --lockfile="" --update
+```
+
+A library made from this template keeps this file and updates it while doctest is its only
+dependency. Once it has dependencies of its own, it creates its own lockfile with the second command.
+
 ## Renaming a library made from this template
 
 A library has **two independent names**. Choose both before editing anything:
