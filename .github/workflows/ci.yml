@@ -10,13 +10,13 @@ jobs:
         compiler: [gcc, clang, msvc]
         include:
           - platform: linux
-            os: ubuntu-latest
+            os: ubuntu-26.04
             compiler: gcc
           - platform: linux
-            os: ubuntu-latest
+            os: ubuntu-26.04
             compiler: clang
           - platform: windows
-            os: windows-latest
+            os: windows-2025-vs2026
             compiler: msvc
     runs-on: ${{ matrix.os }}
     steps:
