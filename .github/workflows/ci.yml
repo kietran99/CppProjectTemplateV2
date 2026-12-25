@@ -5,6 +5,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: pipx install conan==2.32.0
-      - run: conan profile detect
+      - run: |
+          conan_home=$(conan config home)
+          mkdir $conan_home/profiles
+          cp .github/conan/profiles/linux-x86_64-gcc $conan_home/profiles/default
       - run: conan profile show
       - run: python scripts/check_kinds.py static-library --build-type Debug
