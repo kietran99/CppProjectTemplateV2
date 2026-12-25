@@ -61,7 +61,7 @@ class BurdRecipe(ConanFile):
     def build_requirements(self):
         if not _should_skip_test(self):
             # test_requires is None on the ConanFile class; Conan binds it at runtime.
-            self.test_requires("doctest/2.4.12")  # ty: ignore[not-callable]
+            self.test_requires("doctest/2.5.3")  # ty: ignore[not-callable]
 
     def layout(self):
         cmake_layout(self, generator=self._default_generator)
