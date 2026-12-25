@@ -31,6 +31,6 @@ jobs:
       - uses: TheMrMilchmann/setup-msvc-dev@b01428496a7be6ea8716337c299ffccc9fadc0c8 #v4.1.1
         with:
           arch: ${{ matrix.arch }}
-          toolset: 14.51
+          toolset: "14.52"
         if: ${{ matrix.compiler == 'msvc' }}
       - run: python scripts/check_kinds.py ${{ matrix.lib_kind }} --build-type ${{ matrix.build_type }}
