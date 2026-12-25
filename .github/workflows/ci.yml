@@ -6,7 +6,7 @@ jobs:
       matrix:
         lib_kind: [static-library, header-library]
         build_type: [Debug, Release]
-        compiler: [gcc, clang]
+        compiler: [gcc, clang, msvc]
         include:
           - platform: linux
             os: ubuntu-latest
@@ -14,6 +14,9 @@ jobs:
           - platform: linux
             os: ubuntu-latest
             compiler: clang
+          - platform: windows
+            os: windows-latest
+            compiler: msvc
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
