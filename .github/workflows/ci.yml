@@ -1,0 +1,6 @@
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: python scripts/check_kinds.py static-library --build-type Debug
