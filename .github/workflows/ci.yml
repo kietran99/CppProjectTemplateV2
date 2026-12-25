@@ -1,6 +1,11 @@
 on: [push]
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        lib_kind: [static-library, header-library]
+        build_type: [Debug, Release]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -10,4 +15,4 @@ jobs:
           mkdir $conan_home/profiles
           cp .github/conan/profiles/linux-x86_64-gcc $conan_home/profiles/default
       - run: conan profile show
-      - run: python scripts/check_kinds.py static-library --build-type Debug
+      - run: python scripts/check_kinds.py ${{ matrix.lib_kind }} --build-type ${{ matrix.build_type }}
