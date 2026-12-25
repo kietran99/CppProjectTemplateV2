@@ -6,6 +6,7 @@ jobs:
       matrix:
         lib_kind: [static-library, header-library]
         build_type: [Debug, Release]
+        compiler: [gcc, clang]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -13,6 +14,6 @@ jobs:
       - run: |
           conan_home=$(conan config home)
           mkdir $conan_home/profiles
-          cp .github/conan/profiles/linux-x86_64-gcc $conan_home/profiles/default
+          cp .github/conan/profiles/linux-x86_64-${{ matrix.compiler }} $conan_home/profiles/default
       - run: conan profile show
       - run: python scripts/check_kinds.py ${{ matrix.lib_kind }} --build-type ${{ matrix.build_type }}
