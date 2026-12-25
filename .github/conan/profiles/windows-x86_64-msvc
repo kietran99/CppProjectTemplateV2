@@ -1,0 +1,10 @@
+[settings]
+arch=x86_64
+compiler=msvc
+compiler.cppstd=20
+compiler.runtime=dynamic
+compiler.version=195
+os=Windows
+
+[conf]
+tools.microsoft:msvc_update=2

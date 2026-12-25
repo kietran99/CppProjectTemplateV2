@@ -1,0 +1,43 @@
+name: Gauntlet
+permissions:
+  contents: read
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64]
+        lib_kind: [static-library, header-library]
+        build_type: [Debug, Release]
+        compiler: [gcc, clang, msvc]
+        include:
+          - platform: linux
+            os: ubuntu-26.04
+            compiler: gcc
+          - platform: linux
+            os: ubuntu-26.04
+            compiler: clang
+          - platform: windows
+            os: windows-2025-vs2026
+            compiler: msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install conan==2.32.0
+      - run: |
+          conan_home=$(conan config home)
+          mkdir $conan_home/profiles
+          cp .github/conan/profiles/${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.compiler }} $conan_home/profiles/default
+        shell: bash
+      - run: conan profile show
+      - uses: TheMrMilchmann/setup-msvc-dev@b01428496a7be6ea8716337c299ffccc9fadc0c8 #v4.1.1
+        with:
+          arch: ${{ matrix.arch }}
+          toolset: "14.52"
+        if: ${{ matrix.compiler == 'msvc' }}
+      - run: python scripts/check_kinds.py ${{ matrix.lib_kind }} --build-type ${{ matrix.build_type }}
