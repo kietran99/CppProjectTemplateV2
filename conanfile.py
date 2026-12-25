@@ -109,6 +109,4 @@ class BurdRecipe(ConanFile):
     def package_info(self):
         self.cpp_info.set_property("cmake_target_name", "burd::burd-lib")
         self.cpp_info.libs = collect_libs(self)
-        self.cpp_info.defines = (
-            ["BURD_LIB_HEADER_ONLY"] if self.package_type == "header-library" else []
-        )
+        self.cpp_info.defines = ()
