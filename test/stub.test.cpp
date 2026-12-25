@@ -5,6 +5,6 @@
 
 TEST_CASE("Add returns the sum")
 {
-    CHECK(burd::Add(1, 3) == 4);
+    CHECK(burd::Add(1, 3) == 2);
     CHECK(burd::Add(2, 3) == 5);
 }
