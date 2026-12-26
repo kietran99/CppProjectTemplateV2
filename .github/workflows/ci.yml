@@ -41,3 +41,11 @@ jobs:
           toolset: "14.52"
         if: ${{ matrix.compiler == 'msvc' }}
       - run: python scripts/check_kinds.py ${{ matrix.lib_kind }} --build-type ${{ matrix.build_type }}
+  all-checks-passed:
+    needs: build
+    runs-on: ubuntu-latest
+    if: ${{ always() }}
+    steps:
+      - name: Check(s) Failed!
+        if: ${{ needs.build.result != 'success' }}
+        run: exit 1
