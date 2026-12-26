@@ -27,8 +27,7 @@ jobs:
           cp .github/conan/profiles/${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.compiler }} $conan_home/profiles/default
       - run: printf "${{ matrix.lib_kind }}\n" > LIB_KIND
       - run: conan install . -s build_type=Debug --lockfile=conan.lock --build=missing
-      - run: cmake --preset ${BUILD_PRESET}
-      - run: cmake --build build/${BUILD_PRESET}
+      - run: cmake --preset ${BUILD_PRESET} -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
       - run: clang-tidy-22 --version
       - run: run-clang-tidy-22 -clang-tidy-binary=clang-tidy-22 -p=build/${BUILD_PRESET}/
   format:
