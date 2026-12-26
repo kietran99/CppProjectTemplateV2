@@ -7,6 +7,41 @@ on:
       - main
   pull_request:
 jobs:
+  lint:
+    env:
+      BUILD_PRESET: dev-debug
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux]
+        arch: [x86_64]
+        lib_kind: [static-library, header-library]
+        compiler: [clang]
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install conan==2.32.0
+      - run: |
+          conan_home=$(conan config home)
+          mkdir $conan_home/profiles
+          cp .github/conan/profiles/${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.compiler }} $conan_home/profiles/default
+      - run: printf "${{ matrix.lib_kind }}\n" > LIB_KIND
+      - run: conan install . -s build_type=Debug --lockfile=conan.lock --build=missing
+      - run: cmake --preset ${BUILD_PRESET} -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
+      - run: clang-tidy-22 --version
+      - run: run-clang-tidy-22 -clang-tidy-binary=clang-tidy-22 -p=build/${BUILD_PRESET}/
+  format:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: clang-format-22 --version
+      - run: |
+          cpp_files=$(git ls-files -c -i --exclude='*.cpp' --exclude='*.h' --exclude='*.hpp')
+          if test -z "${cpp_files}"; then
+            echo "No *.h or *.cpp files were found";
+            exit 1;
+          else clang-format-22 --dry-run -Werror ${cpp_files};
+          fi
   build:
     strategy:
       fail-fast: false
@@ -42,10 +77,13 @@ jobs:
         if: ${{ matrix.compiler == 'msvc' }}
       - run: python scripts/check_kinds.py ${{ matrix.lib_kind }} --build-type ${{ matrix.build_type }}
   all-checks-passed:
-    needs: build
+    needs:
+      - lint
+      - format
+      - build
     runs-on: ubuntu-latest
     if: ${{ always() }}
     steps:
       - name: Check(s) Failed!
-        if: ${{ needs.build.result != 'success' }}
+        if: ${{ needs.lint.result != 'success' || needs.format.result != 'success' || needs.build.result != 'success' }}
         run: exit 1
