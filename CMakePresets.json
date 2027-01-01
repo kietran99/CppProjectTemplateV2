@@ -46,6 +46,15 @@
         "CMAKE_CXX_FLAGS_DEBUG": "/Ob0 /Od",
         "CMAKE_EXE_LINKER_FLAGS_DEBUG": "/debug /INCREMENTAL:NO"
       }
+    },
+    {
+      "name": "dev-debug-ubsan",
+      "inherits": "_base",
+      "toolchainFile": "${sourceDir}/build/ubsan/Debug/generators/conan_toolchain.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS_INIT": "-fsanitize=undefined -fno-sanitize-recover=undefined"
+      }
     }
   ]
 }
