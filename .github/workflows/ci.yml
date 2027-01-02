@@ -155,6 +155,8 @@ jobs:
           fi
       - run: ctest --test-dir build/${{ matrix.cmake_preset }} --output-on-failure --no-tests=error
   coverage:
+    env:
+      IGNORE_FILENAME_REGEX: ^${{ github.workspace }}/test/.+$
     strategy:
       fail-fast: false
       matrix:
@@ -191,7 +193,6 @@ jobs:
       - env:
             LLVM_PROFILE_FILE: ${{ github.workspace }}/cov-%m.profraw
         run: ctest --test-dir build/${{ matrix.cmake_preset }} --output-on-failure --no-tests=error
-      - run: find . -name "cov-*.profraw" -printf "%s %p\n"
       - run: |
           profraw_files=$(find . -name "cov-*.profraw")
           if test -z "${profraw_files}"; then
@@ -199,7 +200,13 @@ jobs:
             exit 1;
           else llvm-profdata-22 merge -sparse ${profraw_files} --output coverage.profdata;
           fi
-      - run: llvm-cov-22 report build/${{ matrix.cmake_preset }}/test/burd-lib-tests -instr-profile=coverage.profdata
+      - run: llvm-cov-22 report build/${{ matrix.cmake_preset }}/test/burd-lib-tests -instr-profile=coverage.profdata -ignore-filename-regex="${IGNORE_FILENAME_REGEX}"
+      - run: llvm-cov-22 show build/${{ matrix.cmake_preset }}/test/burd-lib-tests -instr-profile=coverage.profdata -ignore-filename-regex="${IGNORE_FILENAME_REGEX}" -format=html -output-dir=coverage_reports
+      - uses: actions/upload-artifact@v7
+        with:
+          name: artifacts_coverage_${{ github.event.pull_request.head.sha || github.sha }}
+          path: coverage_reports
+          if-no-files-found: error
   all-checks-passed:
     needs:
       - lint
@@ -207,9 +214,10 @@ jobs:
       - build
       - asan
       - ubsan
+      - coverage
     runs-on: ubuntu-latest
     if: ${{ always() }}
     steps:
       - name: Check(s) Failed!
-        if: ${{ needs.lint.result != 'success' || needs.format.result != 'success' || needs.build.result != 'success' || needs.asan.result != 'success' || needs.ubsan.result != 'success' }}
+        if: ${{ needs.lint.result != 'success' || needs.format.result != 'success' || needs.build.result != 'success' || needs.asan.result != 'success' || needs.ubsan.result != 'success' || needs.coverage.result != 'success' }}
         run: exit 1
