@@ -154,6 +154,52 @@ jobs:
             exit 1
           fi
       - run: ctest --test-dir build/${{ matrix.cmake_preset }} --output-on-failure --no-tests=error
+  coverage:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64]
+        build_type: [Debug]
+        compiler: [clang]
+        include:
+          - platform: linux
+            os: ubuntu-26.04
+            compiler: clang
+            cmake_preset: dev-debug-coverage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install conan==2.32.0
+      - run: |
+          conan_home=$(conan config home)
+          mkdir $conan_home/profiles
+          cp .github/conan/profiles/${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.compiler }} $conan_home/profiles/default
+      - run: llvm-cov-22 --version
+      - run: llvm-profdata-22 --version
+      - run: conan install . -s build_type=${{ matrix.build_type }} --lockfile=conan.lock --build=missing -c tools.cmake.cmake_layout:build_folder_vars="['const.coverage']"
+      - run: cmake --preset ${{ matrix.cmake_preset }}
+      - run: cmake --build build/${{ matrix.cmake_preset }}
+      - run: |
+          if ! grep -q "fprofile-instr-generate" build/${{ matrix.cmake_preset }}/compile_commands.json; then
+            echo "-fprofile-instr-generate was not passed as one of compile arguments"
+            exit 1
+          fi
+          if ! grep -q "fcoverage-mapping" build/${{ matrix.cmake_preset }}/compile_commands.json; then
+            echo "-fcoverage-mapping was not passed as one of compile arguments"
+            exit 1
+          fi
+      - env:
+            LLVM_PROFILE_FILE: ${{ github.workspace }}/cov-%m.profraw
+        run: ctest --test-dir build/${{ matrix.cmake_preset }} --output-on-failure --no-tests=error
+      - run: find . -name "cov-*.profraw" -printf "%s %p\n"
+      - run: |
+          profraw_files=$(find . -name "cov-*.profraw")
+          if test -z "${profraw_files}"; then
+            echo "No *.profraw files were found";
+            exit 1;
+          else llvm-profdata-22 merge -sparse ${profraw_files} --output coverage.profdata;
+          fi
+      - run: llvm-cov-22 report build/${{ matrix.cmake_preset }}/test/burd-lib-tests -instr-profile=coverage.profdata
   all-checks-passed:
     needs:
       - lint
