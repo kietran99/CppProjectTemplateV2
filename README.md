@@ -87,6 +87,7 @@ plain-text config cannot read CMake variables:
 - `namespace <ns>` and `<ns>::` in C++ sources and tests;
 - the `<ns>_`-prefixed CMake helper functions — their definitions in `cmake/` and every call;
 - `HeaderFilterRegex` in `.clang-tidy`;
+- the test program's name, `<lib>-tests`, in the `coverage` job of `.github/workflows/ci.yml`;
 - this README's title.
 
 Anything new that names the library or the namespace — packaging code included — adds a line to
